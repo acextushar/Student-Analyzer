@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="login-view" class="login-container">
+        <div class="login-card">
+            <div class="text-center" style="margin-bottom: 2rem;">
+                <i class="fa-solid fa-graduation-cap logo-icon"></i>
+                <h2>Analyzer Pro</h2>
+                <p>System Authentication</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Role</label>
+                    <select id="role-select" class="input-field">
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="username" class="input-field" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="Enter your password" required>
+                </div>
+                <div id="login-error" class="error-msg"></div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.85rem; font-size: 1rem;">Secure Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-view" class="dashboard-container" style="display: none;">
+        
+        <aside class="sidebar">
+            <div class="brand"><i class="fa-solid fa-chart-line"></i><span>Analyzer Pro</span></div>
+            <nav class="nav-links">
+                <div id="admin-nav" style="display:none;">
+                    <a href="#" class="nav-item" onclick="switchTab('overview', this)"><i class="fa-solid fa-house"></i> Overview</a>
+                    <a href="#" class="nav-item" onclick="switchTab('students', this)"><i class="fa-solid fa-users"></i> Students</a>
+                    <a href="#" class="nav-item" onclick="switchTab('marks', this)"><i class="fa-solid fa-pen"></i> Marks</a>
+                    <a href="#" class="nav-item" onclick="switchTab('analytics', this)"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+                    <a href="#" class="nav-item" onclick="switchTab('reports', this)"><i class="fa-solid fa-file-pdf"></i> Reports</a>
+                    <a href="#" class="nav-item" onclick="switchTab('settings', this)"><i class="fa-solid fa-gear"></i> System Controls</a>
+                </div>
+                <div id="student-nav" style="display:none;">
+                    <a href="#" class="nav-item active" onclick="switchTab('student-home', this)"><i class="fa-solid fa-user"></i> My Profile</a>
+                </div>
+            </nav>
+            <div class="user-profile">
+                <div>
+                    <h4 id="display-name">User</h4>
+                    <span id="display-role">Role</span>
+                </div>
+                <button onclick="logout()" class="btn-logout"><i class="fa-solid fa-sign-out-alt"></i></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <section id="student-home" class="content-section">
+                <h1>My Performance Record</h1>
+                <div class="grid-3">
+                    <div class="card"><h3>Percentage</h3><h2 id="st-avg" class="text-primary">0%</h2></div>
+                    <div class="card"><h3>Overall Status</h3><h2 id="st-status">-</h2></div>
+                </div>
+                <div class="card mt-2">
+                    <table class="data-table">
+                        <thead><tr><th>Subject</th><th>Marks Obtained</th></tr></thead>
+                        <tbody id="student-marks-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="overview" class="content-section">
+                <h1>System Overview</h1>
+                <div class="grid-3">
+                    <div class="card"><h3>Total Students</h3><h2 id="ov-total" class="text-primary">0</h2></div>
+                    <div class="card"><h3>Class Average</h3><h2 id="ov-avg" class="text-primary">0%</h2></div>
+                    <div class="card"><h3>Top Performer</h3><h2 id="ov-top" class="text-primary">-</h2></div>
+                </div>
+            </section>
+
+            <section id="students" class="content-section">
+                <h1>Student Management</h1>
+                <div class="card mb-2">
+                    <h3>Register New Student</h3>
+                    <form id="add-student-form" class="grid-3 mt-1">
+                        <input type="text" id="add-name" placeholder="Full Name" required class="input-field">
+                        <input type="text" id="add-roll" placeholder="Roll No" required class="input-field">
+                        <select id="add-dept" class="input-field"><option>CSE</option><option>IT</option><option>ECE</option></select>
+                        <select id="add-year" class="input-field"><option value="1">Year 1</option><option value="2">Year 2</option></select>
+                        <input type="text" id="add-user" placeholder="Username" required class="input-field">
+                        <input type="text" id="add-pass" placeholder="Password" required class="input-field">
+                        <button type="submit" class="btn-primary">Add Student</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="toolbar mb-2">
+                        <input type="text" id="filter-search" placeholder="Search name or roll..." class="input-field" oninput="loadStudentsTable()">
+                        <select id="filter-dept" class="input-field" onchange="loadStudentsTable()"><option value="">All Depts</option><option>CSE</option><option>IT</option></select>
+                        <select id="filter-year" class="input-field" onchange="loadStudentsTable()"><option value="">All Years</option><option value="1">1</option><option value="2">2</option></select>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Roll No</th><th>Name</th><th>Dept & Year</th><th>Actions</th></tr></thead>
+                        <tbody id="admin-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="marks" class="content-section">
+                <h1>Marks Management</h1>
+                <div class="card mb-2" style="max-width: 600px;">
+                    <h3>Update Subject Marks</h3>
+                    <form id="update-marks-form" class="mt-1">
+                        <div class="grid-2">
+                            <div class="form-group"><label>Roll Number</label><input type="text" id="mark-roll" class="input-field" placeholder="e.g. 101" required></div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <select id="mark-subject" class="input-field">
+                                    <option>Loading...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group"><label>Marks (Out of 100)</label><input type="number" id="mark-score" class="input-field" min="0" max="100" required></div>
+                        <button type="submit" class="btn-primary">Save to Database</button>
+                    </form>
+                </div>
+                <div class="card" style="overflow-x: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3>Class Marks Ledger</h3>
+                        <input type="text" id="marks-search" class="input-field" style="width: 250px;" placeholder="Search name or roll..." oninput="loadMarksTable()">
+                    </div>
+                    
+                    <table class="data-table mt-1">
+                        <thead id="marks-table-head">
+                            <tr><th>Loading columns...</th></tr>
+                        </thead>
+                        <tbody id="master-marks-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="analytics" class="content-section">
+                <h1>Performance Analytics</h1>
+                <div class="card mb-2">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3>Performance Deep Dive</h3>
+                        <select id="analytics-subject-select" class="input-field" style="width: 250px;" onchange="updateSubjectStats()">
+                            <option value="Overall">Overall (All Subjects)</option>
+                        </select>
+                    </div>
+                    <div class="grid-3">
+                        <div class="card text-center" style="background: #f8fafc; box-shadow: none;">
+                            <h4 class="text-muted">Average</h4><h2 id="stat-avg" class="text-primary mt-1">0</h2>
+                        </div>
+                        <div class="card text-center" style="background: #f8fafc; box-shadow: none;">
+                            <h4 class="text-muted">Highest Score</h4><h2 id="stat-high" style="color: #10b981;" class="mt-1">0</h2>
+                        </div>
+                        <div class="card text-center" style="background: #f8fafc; box-shadow: none;">
+                            <h4 class="text-muted">Lowest Score</h4><h2 id="stat-low" style="color: #ef4444;" class="mt-1">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Overall Subject Averages</h3>
+                        <canvas id="subjectBarChart"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>Grade Distribution</h3>
+                        <div style="position: relative; height: 250px; width: 100%; display: flex; justify-content: center; margin-top: 1rem;">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-2">
+                    <h3 id="leaderboard-title">Overall Leaderboard </h3>
+                    <table class="data-table mt-1">
+                        <thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead>
+                        <tbody id="leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="reports" class="content-section">
+                <h1>Report Generation</h1>
+                <div class="grid-2">
+                    <div class="card text-center" style="padding: 3rem;">
+                        <i class="fa-solid fa-users-rectangle" style="font-size: 4rem; color: #4f46e5; margin-bottom: 1rem;"></i>
+                        <h3>Class Master Report</h3>
+                        <p class="mb-2 text-muted">Download complete student data, marks, and percentages.</p>
+                        <button class="btn-primary w-100" onclick="generateClassPDF()"><i class="fa-solid fa-file-pdf"></i> Download Class PDF</button>
+                        <button class="w-100 mt-1" onclick="generateCSV()" style="background: white; color: var(--text-dark); border: 1px solid var(--border); padding: 0.75rem; border-radius: 0.5rem; cursor: pointer; font-weight: 600;"><i class="fa-solid fa-file-csv"></i> Export as CSV</button>
+                    </div>
+
+                    <div class="card text-center" style="padding: 3rem;">
+                        <i class="fa-solid fa-user-graduate" style="font-size: 4rem; color: #10b981; margin-bottom: 1rem;"></i>
+                        <h3>Individual Transcript</h3>
+                        <p class="mb-2 text-muted">Generate a detailed performance transcript for a specific student.</p>
+                        <select id="report-student-select" class="input-field mb-2">
+                            <option value="">Loading students...</option>
+                        </select>
+                        <button class="btn-primary w-100" onclick="generateIndividualPDF()" style="background: #10b981;"><i class="fa-solid fa-file-pdf"></i> Download Student PDF</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="settings" class="content-section">
+                <h1>System Controls</h1>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><i class="fa-solid fa-book"></i> Manage Subjects</h3>
+                        <p class="text-muted mb-2" style="font-size: 0.9rem;">Add or remove subjects from the curriculum.</p>
+                        <div style="display: flex; gap: 10px; margin-bottom: 1rem;">
+                            <input type="text" id="new-subject-input" class="input-field" placeholder="e.g. Cyber Security">
+                            <button class="btn-primary" onclick="addSubject()">Add</button>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr><th>Subject Name</th><th>Action</th></tr></thead>
+                            <tbody id="settings-subject-list"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <h3><i class="fa-solid fa-star"></i> Grading System</h3>
+                        <p class="text-muted mb-2" style="font-size: 0.9rem;">Define the minimum percentage required for each grade.</p>
+                        <table class="data-table">
+                            <thead><tr><th>Grade</th><th>Min Percentage (%)</th></tr></thead>
+                            <tbody id="settings-grade-list">
+                                <tr><td><strong>O (Outstanding)</strong></td><td><input type="number" id="grade-O" class="input-field"></td></tr>
+                                <tr><td><strong>A+ (Excellent)</strong></td><td><input type="number" id="grade-A+" class="input-field"></td></tr>
+                                <tr><td><strong>A (Very Good)</strong></td><td><input type="number" id="grade-A" class="input-field"></td></tr>
+                                <tr><td><strong>B (Good)</strong></td><td><input type="number" id="grade-B" class="input-field"></td></tr>
+                                <tr><td><strong>C (Pass)</strong></td><td><input type="number" id="grade-C" class="input-field"></td></tr>
+                            </tbody>
+                        </table>
+                        <button class="btn-primary w-100 mt-2" onclick="saveGradingSystem()">Save Grading Scale</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
